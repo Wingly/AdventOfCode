@@ -2,27 +2,13 @@ utils = require('./utils')
 
 const map = utils.readLinesAsStringArray('input').map(l => l.split(''))
 
-const treeLines = map.reduce((allTrees, row, i) => {
-    const treesInRow = row.reduce((rowTrees, pos, j) => {
-        if (pos === '#') {
-            rowTrees.push(j)
-        }
-        return rowTrees
-    }, [])
-    allTrees.push(treesInRow)
-    return allTrees
-}, [])
-
 let squares = 0
 let rotatedSquares = 0
 
-
-const treeLookUpTable = treeLines.reduce((table, row, i) => {
-    row.forEach(tree => table[`${i}-${tree}`] = true)
-    return table
-}, {})
-const allTrees = treeLines.reduce((all, row, i) => {
-    all.push(...row.map((tree) => ([i, tree])))
+const allTrees = map.reduce((all, row, i) => {
+    row.forEach((pos, j) => {
+        if (pos === '#') all.push([i, j])
+    })
     return all
 }, [])
 
@@ -35,9 +21,9 @@ for (let i = 0; i < allTrees.length; i++) {
         let distY = (compareTree[0] - mainTree[0])
         let distX = (compareTree[1] - mainTree[1])
         if (compareTree[0] === mainTree[0]) {
-            const square1 = `${mainTree[0] + distX}-${mainTree[1]}`
-            const square2 = `${compareTree[0] + distX}-${compareTree[1]}`
-            if (square1 !== square2 && treeLookUpTable[square1] && treeLookUpTable[square2]) {
+            const square1 = [mainTree[0] + distX, mainTree[1]]
+            const square2 = [compareTree[0] + distX, compareTree[1]]
+            if (map[square1[0]]?.[square1[1]] === '#' && map[square2[0]]?.[square2[1]] === '#') {
                 squares++
                 continue
             }
@@ -45,15 +31,13 @@ for (let i = 0; i < allTrees.length; i++) {
             const rotated1 = [mainTree[0] + Math.abs(distX), mainTree[1] + distY]
             const rotated2 = [compareTree[0] + Math.abs(distX), compareTree[1] + distY]
 
-            if (treeLookUpTable[rotated1.join('-')] && treeLookUpTable[rotated2.join('-')]) {
-
+            if (map[rotated1[0]]?.[rotated1[1]] === '#' && map[rotated2[0]]?.[rotated2[1]] === '#') {
                 rotatedSquares++
             }
         }
-
     }
-
 }
+
 //part1
 console.log(squares)
 //part2
