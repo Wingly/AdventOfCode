@@ -8,13 +8,12 @@ const barcodeParser = barcodes => {
         let subSize = 1
         while (subSize <= barcode.length) {
             const testPart = barcode.slice(0, subSize)
-            const remainingPart = barcode.slice(subSize)
             let success = true
-            for (let i = 0; i < remainingPart.length; i++) {
+            for (let i = subSize; i < barcode.length; i++) {
                 if (testPart[i % subSize] === '?') {
-                    testPart[i % subSize] = remainingPart[i]
+                    testPart[i % subSize] = barcode[i]
                 }
-                if (remainingPart[i] !== testPart[i % subSize] && remainingPart[i] !== '?') {
+                if (barcode[i] !== testPart[i % subSize] && barcode[i] !== '?') {
                     success = false;
                     break
                 }
